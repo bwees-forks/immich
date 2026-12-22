@@ -1,7 +1,6 @@
 import { Kysely, sql } from 'kysely';
 import { CommandFactory } from 'nest-commander';
 import { ChildProcess, fork } from 'node:child_process';
-import { dirname, join } from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { PostgresError } from 'postgres';
 import { DatabaseLock, ExitCode, ImmichWorker, LogLevel, SystemMetadataKey } from 'src/enum.js';
@@ -9,6 +8,7 @@ import { ConfigRepository } from 'src/repositories/config.repository.js';
 import { SystemMetadataRepository } from 'src/repositories/system-metadata.repository.js';
 import { type DB } from 'src/schema/index.js';
 import { getKyselyConfig } from 'src/utils/database.js';
+import { getWorkerFile } from 'src/utils/runtime.js';
 
 /** Manages worker lifecycle */
 class Workers {
@@ -90,8 +90,7 @@ class Workers {
   private startWorker(name: ImmichWorker) {
     console.log(`Starting ${name} worker`);
 
-    const basePath = dirname(import.meta.filename);
-    const workerFile = join(basePath, 'workers', `${name}.js`);
+    const workerFile = getWorkerFile(name);
 
     let anyWorker: Worker | ChildProcess;
     let kill: (signal?: NodeJS.Signals) => Promise<void> | void;
@@ -158,6 +157,11 @@ async function main() {
   const immichApp = process.argv[2];
   if (immichApp) {
     process.argv.splice(2, 1);
+  }
+
+  if (immichApp === getWorkerFile(ImmichWorker.Api)) {
+    await import('./workers/api.js');
+    return;
   }
 
   if (immichApp === 'immich-admin') {

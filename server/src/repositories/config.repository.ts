@@ -24,6 +24,7 @@ import {
 } from 'src/enum.js';
 import type { VectorExtension } from 'src/types.js';
 import { applyCspHashes } from 'src/utils/helmet.js';
+import { resourcesPath } from 'src/utils/runtime.js';
 
 export interface EnvData {
   host?: string;
@@ -159,7 +160,7 @@ const resolveHelmetFile = (helmetFile: 'true' | 'false' | string | undefined, we
     return;
   }
 
-  helmetFile = !helmetFile || helmetFile === 'true' ? join(import.meta.dirname, '..', '..', 'helmet.json') : helmetFile;
+  helmetFile = !helmetFile || helmetFile === 'true' ? join(resourcesPath, 'helmet.json') : helmetFile;
 
   let config: HelmetOptions;
   try {

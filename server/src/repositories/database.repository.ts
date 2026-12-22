@@ -2,10 +2,8 @@ import { schemaDiff, schemaFromCode, schemaFromDatabase } from '@immich/sql-tool
 import { Injectable } from '@nestjs/common';
 import AsyncLock from 'async-lock';
 import { IsolationLevel, Kysely, sql } from 'kysely';
-import { FileMigrationProvider, Migrator } from 'kysely/migration';
+import { Migrator } from 'kysely/migration';
 import { InjectKysely } from 'nestjs-kysely';
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
 import { diff } from 'semver';
 import {
   EXTENSION_NAMES,
@@ -28,6 +26,7 @@ import 'src/schema/index.js'; // make sure all schema definitions are imported f
 
 // eslint-disable-next-line import-x/no-duplicates
 import { DB } from 'src/schema/index.js';
+import { migrationProvider } from 'src/schema/migration-provider.js';
 import type { ExtensionVersion, VectorExtension } from 'src/types.js';
 import { vectorIndexQuery } from 'src/utils/database.js';
 
@@ -272,6 +271,10 @@ export class DatabaseRepository {
     return rows[0].db;
   }
 
+  async getAvailableMigrations(): Promise<string[]> {
+    return Object.keys(await migrationProvider.getMigrations());
+  }
+
   getMigrations() {
     return this.db.selectFrom('kysely_migrations').select(['name', 'timestamp']).orderBy('name', 'asc').execute();
   }
@@ -498,12 +501,7 @@ export class DatabaseRepository {
       migrationLockTableName: 'kysely_migrations_lock',
       allowUnorderedMigrations: this.configRepository.isDev(),
       migrationTableName: 'kysely_migrations',
-      provider: new FileMigrationProvider({
-        fs: { readdir },
-        path: { join },
-        import: (filePath) => import(filePath),
-        migrationFolder: join(import.meta.dirname, '..', 'schema/migrations'),
-      }),
+      provider: migrationProvider,
     });
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { fork } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { ImmichWorker } from 'src/enum.js';
+import { getWorkerFile } from 'src/utils/runtime.js';
 
 const HEALTH_CHECK_HOST = '127.0.0.1';
 const HEALTH_CHECK_PORT = '33001';
@@ -11,10 +12,7 @@ const PING_INTERVAL = 1000;
 export class MaintenanceHealthRepository {
   checkApiHealth(): Promise<void> {
     return new Promise<void>((resolve, reject) => {
-      const basePath = dirname(import.meta.filename);
-      const workerFile = join(basePath, '..', 'workers', `api.js`);
-
-      const worker = fork(workerFile, [], {
+      const worker = fork(getWorkerFile(ImmichWorker.Api), [], {
         execArgv: process.execArgv.filter((arg) => !arg.startsWith('--inspect')),
         env: {
           ...process.env,

@@ -1,6 +1,6 @@
 import { Duration } from 'luxon';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { SemVer } from 'semver';
 import {
   ApiTag,
@@ -11,6 +11,7 @@ import {
   VideoCodec,
 } from 'src/enum.js';
 import { Resource } from 'src/resource-paths.js';
+import { resourcesPath } from 'src/utils/runtime.js';
 
 export const IMMICH_SERVER_START = 'Immich Server is listening';
 
@@ -78,8 +79,7 @@ export const DEPRECATED_CONFIG_VARIABLES: Record<string, string> = {
   IMMICH_MACHINE_LEARNING_URL: 'IMMICH_CONFIG_MACHINE_LEARNING_URLS',
 };
 
-const basePath = dirname(import.meta.filename);
-const packageFile = join(basePath, '..', 'package.json');
+const packageFile = join(resourcesPath, 'package.json');
 const { version } = JSON.parse(readFileSync(packageFile, 'utf8'));
 export const serverVersion = new SemVer(version);
 
