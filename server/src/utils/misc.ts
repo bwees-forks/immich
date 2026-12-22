@@ -17,6 +17,7 @@ import { SystemConfig } from 'src/dtos/config.dto.js';
 import { ValidationErrorResponseDto } from 'src/dtos/validation-error.dto.js';
 import { ApiCustomExtension, ImmichCookie, ImmichHeader, MetadataKey } from 'src/enum.js';
 import { LoggingRepository } from 'src/repositories/logging.repository.js';
+import { isCompiled, resourcesPath } from 'src/utils/runtime.js';
 
 type OperationObject = NonNullable<OpenAPIObject['paths'][string]['get']>;
 type ReferenceOrSchemaObject = Extract<ApiBodyOptions, { schema: unknown }>['schema'];
@@ -367,6 +368,7 @@ export const useSwagger = (app: INestApplication, { write }: { write: boolean })
     jsonDocumentUrl: '/api/spec.json',
     yamlDocumentUrl: '/api/spec.yaml',
     customSiteTitle: 'Immich API Documentation',
+    ...(isCompiled && { customSwaggerUiPath: path.join(resourcesPath, 'swagger-ui') }),
   };
 
   SwaggerModule.setup('doc', app, specification, customOptions);

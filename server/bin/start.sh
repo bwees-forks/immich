@@ -52,7 +52,9 @@ else
   log_message "skipping get-cpus.sh - not found in PATH or failed: using default UV_THREADPOOL_SIZE"
 fi
 
-if [ -f "${SERVER_HOME}/dist/main.js" ]; then
+if [ -x "${SERVER_HOME}/immich-server" ]; then
+  exec "${SERVER_HOME}/immich-server" "$@"
+elif [ -f "${SERVER_HOME}/dist/main.js" ]; then
   if [ "$QUIET" = "true" ]; then
     exec node --no-warnings "${SERVER_HOME}/dist/main.js" "$@"
   else
